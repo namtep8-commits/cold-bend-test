@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การทดสอบการดัดโค้งเย็นและการวัดขนาดระบุของเหล็กเส้น | Cold Bend Test Lab</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt (Headings) & Sarabun (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['Prompt', 'sans-serif'],
+                        sans: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#0f172a',
+                        steel: '#0284c7',
+                        amberlab: '#f59e0b',
+                        pass: '#10b981',
+                        fail: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* Smooth transitions */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Classroom Presentation Mode */
+        body.presentation-mode {
+            font-size: 1.15rem;
+        }
+        body.presentation-mode .max-w-7xl {
+            max-width: 96vw;
+        }
+        body.presentation-mode .pres-hide {
+            display: none !important;
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            accent-color: #0284c7;
+        }
+        /* Magnifying Glass Lens */
+        .magnifier-container {
+            position: relative;
+            cursor: crosshair;
+        }
+        .magnifier-lens {
+            position: absolute;
+            pointer-events: none;
+            border: 3px solid #0284c7;
+            border-radius: 50%;
+            width: 110px;
+            height: 110px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35), inset 0 0 15px rgba(2, 132, 199, 0.2);
+            background: rgba(255, 255, 255, 0.92);
+            display: none;
+            overflow: hidden;
+            z-index: 20;
+            transform: translate(-50%, -50%);
+        }
+        /* Toast notification */
+        #toast {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateY(100px);
+            opacity: 0;
+        }
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        /* Print Styles for Lab Report */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            header, nav, .no-print, #toast {
+                display: none !important;
+            }
+            .tab-panel {
+                display: none !important;
+            }
+            #tab-lab {
+                display: block !important;
+            }
+            #lab-steps-section {
+                display: none !important;
+            }
+            #lab-report-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                padding: 0 !important;
+            }
+            input, textarea {
+                border: none !important;
+                background: transparent !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="bg-navy text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <!-- Custom Steel Lab Logo SVG -->
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-steel to-sky-400 flex items-center justify-center shadow-md shrink-0">
+                        <svg viewBox="0 0 40 40" class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M8 10 L14 26 C16 31 24 31 26 26 L32 10" stroke-linecap="round"/>
+                            <circle cx="20" cy="18" r="5" fill="rgba(255,255,255,0.2)"/>
+                            <line x1="20" y1="4" x2="20" y2="12" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">บทที่ 2.5 • วิศวกรรมโยธา</span>
+                            <span class="text-xs text-slate-400 hidden sm:inline">มอก. 20-2543 / มอก. 24-2536</span>
+                        </div>
+                        <h1 class="text-base sm:text-lg md:text-xl font-bold leading-tight text-white mt-0.5">
+                            การทดสอบการดัดโค้งเย็นและการวัดขนาดระบุของเหล็กเส้น
+                        </h1>
+                        <p class="text-xs text-slate-300 pres-hide">Cold Bend Test &amp; Apparent Inspection of Steel</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end md:self-center">
+                    <button id="btn-presentation" onclick="togglePresentationMode()" class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition">
+                        <svg class="w-4 h-4 text-amberlab" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                        <span id="pres-label">โหมดนำเสนอ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="mt-3 flex overflow-x-auto gap-1.5 pb-1 -mx-1 px-1 scrollbar-hide" aria-label="Main Tabs">
+                <button onclick="switchTab('theory')" data-tab="theory" class="tab-btn active shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-heading font-medium transition bg-steel text-white shadow">
+                    <span>1. ทฤษฎีและวิธีทดสอบ</span>
+                </button>
+                <button onclick="switchTab('simulator')" data-tab="simulator" class="tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-heading font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <span>2. ห้องแล็บจำลอง</span>
+                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-amberlab text-navy font-bold">UTM</span>
+                </button>
+                <button onclick="switchTab('standards')" data-tab="standards" class="tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-heading font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <span>3. มาตรฐาน มอก. &amp; เครื่องมือ</span>
+                </button>
+                <button onclick="switchTab('lab')" data-tab="lab" class="tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-heading font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <span>4. ปฏิบัติการ &amp; ใบงาน</span>
+                </button>
+                <button onclick="switchTab('quiz')" data-tab="quiz" class="tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-heading font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <span>5. แบบทดสอบ</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ======================================================= -->
+        <!-- TAB 1: ทฤษฎีและวิธีทดสอบ (Theory & 3 Bending Methods)    -->
+        <!-- ======================================================= -->
+        <section id="tab-theory" class="tab-panel active space-y-6">
+            <!-- Hero Intro + Qualitative vs Quantitative Comparison -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 text-steel text-xs font-semibold mb-3 border border-sky-100">
+                            <span>หัวข้อ 2.5 • หลักการทดสอบการดัดโค้งเย็น</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-navy mb-3">การทดสอบการดัดโค้งเย็นคืออะไร?</h2>
+                        <p class="text-slate-600 leading-relaxed mb-4">
+                            เป็นการทดสอบเพื่อดู <strong>พฤติกรรมการแปรรูป (Deformation Behavior)</strong> ของวัสดุเหล็กเส้นหลังจากทำการดัดโค้งด้วยรัศมีความโค้งและมุมตามที่มาตรฐานกำหนด โดยใช้แรงที่มีทิศทางคงที่และค่อยๆ เพิ่มแรงอย่างช้าๆ เพื่อป้องกันชิ้นทดสอบเคลื่อนที่ในแนวข้าง
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                            <!-- Qualitative Card -->
+                            <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="w-8 h-8 rounded-lg bg-pass text-white flex items-center justify-center font-bold text-sm">✓</span>
+                                    <h3 class="font-bold text-emerald-900">เชิงคุณภาพ (Qualitative)</h3>
+                                </div>
+                                <p class="text-sm text-emerald-800 leading-relaxed">
+                                    <strong>การทดสอบการดัดโค้งเย็น</strong> ให้ผลเป็นเกณฑ์ <strong>"ผ่าน"</strong> หรือ <strong>"ไม่ผ่าน"</strong> โดยพิจารณาว่าผิวด้านนอกไม่เกิดรอยแตกหรือรอยปริ
+                                </p>
+                            </div>
+                            <!-- Quantitative Card -->
+                            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="w-8 h-8 rounded-lg bg-slate-700 text-white flex items-center justify-center font-bold text-sm">123</span>
+                                    <h3 class="font-bold text-slate-900">เชิงปริมาณ (Quantitative)</h3>
+                                </div>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    การทดสอบเชิงกลประเภทอื่น เช่น <strong>ค่าความแข็ง (Hardness)</strong> หรือ <strong>หน่วยแรงจุดคราก (Yield Stress)</strong> จะให้ผลออกมาเป็นตัวเลข
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Visual Comparison SVG -->
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <svg viewBox="0 0 600 95" class="w-full h-auto" aria-label="เปรียบเทียบเชิงคุณภาพและเชิงปริมาณ">
+                            <!-- Left: Qualitative -->
+                            <rect x="5" y="8" width="280" height="78" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+                            <text x="22" y="30" font-family="Prompt" font-size="12" font-weight="700" fill="#065f46">ผลเชิงคุณภาพ (ดัดโค้งเย็น)</text>
+                            <rect x="22" y="42" width="110" height="30" rx="6" fill="#10b981"/>
+                            <text x="77" y="61" text-anchor="middle" font-family="Prompt" font-size="12" font-weight="600" fill="#fff">ผ่าน (Pass)</text>
+                            <rect x="144" y="42" width="125" height="30" rx="6" fill="#ef4444"/>
+                            <text x="206" y="61" text-anchor="middle" font-family="Prompt" font-size="12" font-weight="600" fill="#fff">ไม่ผ่าน (Fail)</text>
+                            <!-- VS Badge -->
+                            <circle cx="300" cy="47" r="16" fill="#0f172a"/>
+                            <text x="300" y="51" text-anchor="middle" font-family="Prompt" font-size="11" font-weight="700" fill="#f59e0b">VS</text>
+                            <!-- Right: Quantitative -->
+                            <rect x="315" y="8" width="280" height="78" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                            <text x="332" y="30" font-family="Prompt" font-size="12" font-weight="700" fill="#1e293b">ผลเชิงปริมาณ (สมบัติเชิงกลอื่น)</text>
+                            <rect x="332" y="42" width="115" height="30" rx="6" fill="#0284c7" fill-opacity="0.12" stroke="#0284c7"/>
+                            <text x="389" y="61" text-anchor="middle" font-family="Sarabun" font-size="12" font-weight="700" fill="#0369a1">fy = 300 MPa</text>
+                            <rect x="458" y="42" width="122" height="30" rx="6" fill="#0284c7" fill-opacity="0.12" stroke="#0284c7"/>
+                            <text x="519" y="61" text-anchor="middle" font-family="Sarabun" font-size="12" font-weight="700" fill="#0369a1">ความแข็ง 180 HB</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Interactive Surface Inspection Diagram -->
+                <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h3 class="text-lg font-bold text-navy">แผนภาพตรวจสอบผิวโค้งด้านนอก</h3>
+                        <span class="text-xs px-2 py-1 rounded bg-amber-100 text-amber-800 font-semibold">เลื่อนเมาส์ส่องขยาย</span>
+                    </div>
+
+                    <!-- Pass / Fail Toggle -->
+                    <div class="flex rounded-xl bg-slate-100 p-1 mb-3">
+                        <button id="insp-btn-pass" onclick="setInspectionMode('pass')" class="flex-1 py-1.5 px-3 rounded-lg text-sm font-heading font-semibold bg-pass text-white shadow transition">
+                            ผ่านเกณฑ์ (ผิวเรียบ)
+                        </button>
+                        <button id="insp-btn-fail" onclick="setInspectionMode('fail')" class="flex-1 py-1.5 px-3 rounded-lg text-sm font-heading font-semibold text-slate-600 hover:text-navy transition">
+                            ไม่ผ่านเกณฑ์ (พบรอยแตก)
+                        </button>
+                    </div>
+
+                    <!-- Magnifier SVG Container -->
+                    <div id="inspection-box" class="magnifier-container bg-slate-50 rounded-xl border border-slate-200 p-2 relative overflow-hidden">
+                        <svg id="inspection-svg" viewBox="0 0 380 230" class="w-full h-auto select-none">
+                            <defs>
+                                <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#94a3b8"/>
+                                    <stop offset="50%" stop-color="#475569"/>
+                                    <stop offset="100%" stop-color="#334155"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Tension Zone Arc Highlight -->
+                            <path d="M 75 185 A 115 115 0 0 1 305 185" fill="none" stroke="#ef4444" stroke-width="6" stroke-dasharray="6 4" opacity="0.45"/>
+                            <!-- Bent Steel Bar -->
+                            <path d="M 95 195 L 95 140 A 95 95 0 0 1 285 140 L 285 195" fill="none" stroke="url(#steelGrad)" stroke-width="34" stroke-linecap="butt"/>
+                            <!-- Neutral Axis -->
+                            <path d="M 95 195 L 95 140 A 95 95 0 0 1 285 140 L 285 195" fill="none" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.7"/>
+                            <!-- Compression Zone Highlight -->
+                            <path d="M 115 140 A 75 75 0 0 1 265 140" fill="none" stroke="#0284c7" stroke-width="4" opacity="0.8"/>
+
+                            <!-- Cracks Group (toggled in Fail mode) -->
+                            <g id="inspection-cracks" style="display:none;">
+                                <path d="M 188 28 L 185 40 L 190 47 L 187 55" stroke="#ef4444" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                <path d="M 160 33 L 164 43 L 161 50" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <path d="M 218 33 L 214 44 L 217 52" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <circle cx="188" cy="40" r="18" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            </g>
+
+                            <!-- Tension Arrows (Outer) -->
+                            <path d="M 155 18 L 135 22" stroke="#ef4444" stroke-width="2" marker-end="url(#arrowRed)"/>
+                            <path d="M 225 18 L 245 22" stroke="#ef4444" stroke-width="2" marker-end="url(#arrowRed)"/>
+
+                            <!-- Labels -->
+                            <text x="190" y="16" text-anchor="middle" font-family="Prompt" font-size="11" font-weight="700" fill="#dc2626">ผิวด้านนอก: รับหน่วยแรงดึง (จุดตรวจรอยแตก)</text>
+                            <text x="190" y="115" text-anchor="middle" font-family="Prompt" font-size="10.5" font-weight="600" fill="#0369a1">ผิวด้านใน: รับหน่วยแรงอัด</text>
+                            <text x="190" y="132" text-anchor="middle" font-family="Sarabun" font-size="10" fill="#64748b">(เส้นประ = แกนสะเทิน)</text>
+
+                            <!-- Status Badge -->
+                            <rect id="insp-badge-bg" x="115" y="168" width="150" height="28" rx="14" fill="#10b981"/>
+                            <text id="insp-badge-text" x="190" y="186" text-anchor="middle" font-family="Prompt" font-size="12" font-weight="600" fill="#ffffff">ผ่านเกณฑ์: ไม่มีรอยแตก</text>
+                        </svg>
+                        <!-- Virtual Magnifying Glass Lens -->
+                        <div id="magnifier-lens" class="magnifier-lens">
+                            <svg id="lens-svg" viewBox="0 0 110 110" class="w-full h-full">
+                                <rect width="110" height="110" fill="#475569"/>
+                                <!-- Steel grain lines -->
+                                <g stroke="#64748b" stroke-width="1" opacity="0.6">
+                                    <line x1="0" y1="20" x2="110" y2="20"/>
+                                    <line x1="0" y1="40" x2="110" y2="40"/>
+                                    <line x1="0" y1="60" x2="110" y2="60"/>
+                                    <line x1="0" y1="80" x2="110" y2="80"/>
+                                </g>
+                                <!-- Pass surface -->
+                                <g id="lens-pass">
+                                    <text x="55" y="52" text-anchor="middle" font-family="Prompt" font-size="10" font-weight="700" fill="#a7f3d0">ขยาย 20x</text>
+                                    <text x="55" y="68" text-anchor="middle" font-family="Sarabun" font-size="10" fill="#ecfdf5">ผิวเรียบสมบูรณ์</text>
+                                </g>
+                                <!-- Fail cracks -->
+                                <g id="lens-fail" style="display:none;">
+                                    <path d="M 55 5 L 48 30 L 58 55 L 46 82 L 54 105" stroke="#0f172a" stroke-width="6" fill="none" stroke-linecap="round"/>
+                                    <path d="M 55 5 L 48 30 L 58 55 L 46 82 L 54 105" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                    <path d="M 48 30 L 32 42" stroke="#ef4444" stroke-width="2" fill="none"/>
+                                    <path d="M 58 55 L 75 66" stroke="#ef4444" stroke-width="2" fill="none"/>
+                                    <rect x="18" y="82" width="74" height="18" rx="9" fill="#ef4444"/>
+                                    <text x="55" y="95" text-anchor="middle" font-family="Prompt" font-size="9.5" font-weight="700" fill="#fff">พบรอยแตก!</text>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Inspection Rules Note -->
+                    <div class="mt-3 text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">
+                        <p><strong>เกณฑ์การตรวจสอบ:</strong> ตรวจสอบผิวด้านนอกด้วย<strong>ตาเปล่า</strong> หรือใช้กล้องกำลังขยาย<strong>ไม่เกิน 20 เท่า</strong> (ปกติกำหนดให้ใช้ตาเปล่า)</p>
+                        <p><strong>กรณีพิเศษ:</strong> ชิ้นงานที่มีอัตราส่วน <strong>ความกว้างต่อความหนา &gt; 8</strong> หากพบรอยแตกที่ขอบ (Edge) ให้ขัดขอบให้เรียบแล้วใช้ตัวอย่างใหม่ทดสอบซ้ำ</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Bending Methods Gallery -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-navy">วิธีการทดสอบการดัดโค้ง 3 วิธีมาตรฐาน</h2>
+                        <p class="text-sm text-slate-500">คลิกปุ่ม "เล่นแอนิเมชัน" ในแต่ละวิธีเพื่อดูกลไกการให้แรงและการดัดโค้ง</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- METHOD 1: PRESSING BEND -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-steel text-xs font-bold">รูปที่ 2.21</span>
+                                <span class="text-xs font-mono text-slate-500">L = 2r + 3t</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-navy mb-2">1. วิธี Pressing Bend</h3>
+                            <!-- Animated SVG: Pressing Bend -->
+                            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2 mb-3">
+                                <svg id="svg-pressing" viewBox="0 0 300 200" class="w-full h-44">
+                                    <!-- Force Arrow -->
+                                    <g id="pb-arrow">
+                                        <line x1="150" y1="8" x2="150" y2="30" stroke="#ef4444" stroke-width="3"/>
+                                        <polygon points="144,28 156,28 150,37" fill="#ef4444"/>
+                                        <text x="150" y="16" dx="58" text-anchor="middle" font-family="Sarabun" font-size="10" fill="#ef4444" font-weight="700">ทิศทางแรงทดสอบ</text>
+                                    </g>
+                                    <!-- Punch / Mandrel (Animated Y) -->
+                                    <g id="pb-punch" transform="translate(0, 0)">
+                                        <path d="M 134 40 L 134 86 A 16 16 0 0 0 166 86 L 166 40 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                                        <line x1="150" y1="86" x2="162" y2="96" stroke="#0284c7" stroke-width="1.5"/>
+                                        <text x="150" y="72" text-anchor="middle" font-family="Prompt" font-size="10" font-weight="700" fill="#0f172a">r</text>
+                                    </g>
+                                    <!-- Specimen Bar (Animated Path) -->
+                                    <path id="pb-bar" d="M 40 108 L 260 108" fill="none" stroke="#475569" stroke-width="12" stroke-linecap="round"/>
+                                    <!-- Two Rollers -->
+                                    <circle cx="96" cy="134" r="20" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                                    <circle cx="96" cy="134" r="4" fill="#334155"/>
+                                    <circle cx="204" cy="134" r="20" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                                    <circle cx="204" cy="134" r="4" fill="#334155"/>
+                                    <!-- Dimension L -->
+                                    <line x1="116" y1="168" x2="184" y2="168" stroke="#0284c7" stroke-width="1.5"/>
+                                    <line x1="116" y1="154" x2="116" y2="174" stroke="#0284c7" stroke-width="1"/>
+                                    <line x1="184" y1="154" x2="184" y2="174" stroke="#0284c7" stroke-width="1"/>
+                                    <text x="150" y="185" text-anchor="middle" font-family="Prompt" font-size="11" font-weight="700" fill="#0284c7">L = 2r + 3t</text>
+                                    <text x="48" y="168" font-family="Sarabun" font-size="9.5" fill="#475569">ฐานรอง (R≥10mm)</text>
+                                    <text x="258" y="102" font-family="Prompt" font-size="10" font-weight="700" fill="#334155">t</text>
+                                </svg>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                วางชิ้นทดสอบบนฐานรองทรงกระบอก (รัศมีไม่ต่ำกว่า 10 mm) ค่อยๆ กดที่กึ่งกลางด้วยแกนจับยึดรัศมี <strong>r</strong> โดยระยะห่างฐานรอง <strong>L = 2r + 3t</strong>
+                            </p>
+                        </div>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="animateMethod('pressing')" class="flex-1 py-2 px-3 rounded-lg bg-steel hover:bg-sky-700 text-white text-sm font-heading font-medium transition">▶ เล่นแอนิเมชัน</button>
+                            <button onclick="resetMethod('pressing')" class="py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-heading font-medium transition">รีเซ็ต</button>
+                        </div>
+                    </div>
+
+                    <!-- METHOD 2: WINDING BEND -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-steel text-xs font-bold">รูปที่ 2.22</span>
+                                <span class="text-xs font-mono text-slate-500">ระยะแรงสูงสุด 4t</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-navy mb-2">2. วิธี Winding Bend</h3>
+                            <!-- Animated SVG: Winding Bend -->
+                            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2 mb-3">
+                                <svg id="svg-winding" viewBox="0 0 300 200" class="w-full h-44">
+                                    <!-- Clamp Block -->
+                                    <rect x="170" y="128" width="90" height="44" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                                    <line x1="175" y1="172" x2="195" y2="128" stroke="#94a3b8" stroke-width="1"/>
+                                    <line x1="195" y1="172" x2="215" y2="128" stroke="#94a3b8" stroke-width="1"/>
+                                    <line x1="215" y1="172" x2="235" y2="128" stroke="#94a3b8" stroke-width="1"/>
+                                    <line x1="235" y1="172" x2="255" y2="128" stroke="#94a3b8" stroke-width="1"/>
+                                    <text x="215" y="188" text-anchor="middle" font-family="Sarabun" font-size="10" fill="#475569">ชุดกดยึดปลายชิ้นทดสอบ</text>
+                                    <!-- Mandrel Cylinder -->
+                                    <circle cx="135" cy="110" r="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+                                    <text x="135" y="114" text-anchor="middle" font-family="Prompt" font-size="11" font-weight="700" fill="#0f172a">r</text>
+                                    <text x="188" y="102" font-family="Sarabun" font-size="10" fill="#0284c7" font-weight="700">แกนจับยึด</text>
+                                    <!-- Clamped half of bar -->
+                                    <line x1="135" y1="138" x2="275" y2="138" stroke="#475569" stroke-width="12" stroke-linecap="butt"/>
+                                    <!-- Animated Winding Arm -->
+                                    <path id="wb-bar" d="M 135 138 L 35 138" fill="none" stroke="#475569" stroke-width="12" stroke-linecap="round"/>
+                                    <!-- Force indicator -->
+                                    <g id="wb-force">
+                                        <text x="72" y="38" text-anchor="middle" font-family="Prompt" font-size="10" font-weight="700" fill="#ef4444">แรงดัด (ห่างสูงสุด 4t)</text>
+                                    </g>
+                                </svg>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                กดยึดปลายด้านหนึ่งของชิ้นทดสอบไว้ แล้วค่อยๆ เพิ่มแรงม้วนปลายอีกด้านหนึ่งรอบแกนจับยึดรัศมี <strong>r</strong> โดยระยะจุดออกแรงห่างไม่เกิน <strong>4t</strong>
+                            </p>
+                        </div>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="animateMethod('winding')" class="flex-1 py-2 px-3 rounded-lg bg-steel hover:bg-sky-700 text-white text-sm font-heading font-medium transition">▶ เล่นแอนิเมชัน</button>
+                            <button onclick="resetMethod('winding')" class="py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-heading font-medium transition">รีเซ็ต</button>
+                        </div>
+                    </div>
+
+                    <!-- METHOD 3: V-BLOCK BEND -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-steel text-xs font-bold">รูปที่ 2.23</span>
+                                <span class="text-xs font-mono text-slate-500">มุม 180° - θ(l)</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-navy mb-2">3. วิธี V-block Bend</h3>
+                            <!-- Animated SVG: V-block Bend -->
+                            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2 mb-3">
+                                <svg id="svg-vblock" viewBox="0 0 300 200" class="w-full h-44">
+                                    <!-- Force Arrow -->
+                                    <line x1="150" y1="6" x2="150" y2="24" stroke="#ef4444" stroke-width="3"/>
+                                    <polygon points="144,22 156,22 150,31" fill="#ef4444"/>
+                                    <!-- V-Die Block -->
+                                    <polygon points="65,102 105,102 150,170 195,102 235,102 235,185 65,185" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                                    <text x="150" y="196" text-anchor="middle" font-family="Sarabun" font-size="10" fill="#475569" font-weight="700">แม่พิมพ์รูปตัว V (V-Block)</text>
+                                    <!-- Upper V-Punch (Animated Y) -->
+                                    <g id="vb-punch" transform="translate(0, 0)">
+                                        <path d="M 118 32 L 182 32 L 158 84 Q 150 94 142 84 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+                                        <text x="150" y="62" text-anchor="middle" font-family="Sarabun" font-size="9.5" fill="#fff" font-weight="700">แกนกด</text>
+                                    </g>
+                                    <!-- Specimen Bar (Animated Path) -->
+                                    <path id="vb-bar" d="M 55 96 L 245 96" fill="none" stroke="#475569" stroke-width="11" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                นำชิ้นทดสอบวางพาดบนฐานแม่พิมพ์รูปตัว V แล้วค่อยๆ เพิ่มแรงกดผ่านแกนจับยึดลงตรงกลางเพื่อดัดโค้งชิ้นงานให้ได้มุมตามที่กำหนด
+                            </p>
+                        </div>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="animateMethod('vblock')" class="flex-1 py-2 px-3 rounded-lg bg-steel hover:bg-sky-700 text-white text-sm font-heading font-medium transition">▶ เล่นแอนิเมชัน</button>
+                            <button onclick="resetMethod('vblock')" class="py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-heading font-medium transition">รีเซ็ต</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 2: ห้องแล็บจำลอง (Interactive UTM Simulator)         -->
+        <!-- ======================================================= -->
+        <section id="tab-simulator" class="tab-panel space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Control Panel -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h2 class="text-lg font-bold text-navy">ตั้งค่าการทดสอบ (UTM)</h2>
+                            <span class="px-2 py-0.5 rounded bg-sky-100 text-steel text-xs font-bold">มอก. 20/24</span>
+                        </div>
+
+                        <!-- Grade Selector -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">1. ชั้นคุณภาพเหล็กเส้น (Grade)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="setSimGrade('SR24')" data-grade="SR24" class="sim-grade-btn py-2 px-3 rounded-xl border-2 border-steel bg-sky-50 text-steel font-heading font-semibold text-sm transition">SR 24 (กลม)</button>
+                                <button onclick="setSimGrade('SD30')" data-grade="SD30" class="sim-grade-btn py-2 px-3 rounded-xl border border-slate-200 hover:border-steel text-slate-700 font-heading font-semibold text-sm transition">SD 30 (ข้ออ้อย)</button>
+                                <button onclick="setSimGrade('SD40')" data-grade="SD40" class="sim-grade-btn py-2 px-3 rounded-xl border border-slate-200 hover:border-steel text-slate-700 font-heading font-semibold text-sm transition">SD 40 (ข้ออ้อย)</button>
+                                <button onclick="setSimGrade('SD50')" data-grade="SD50" class="sim-grade-btn py-2 px-3 rounded-xl border border-slate-200 hover:border-steel text-slate-700 font-heading font-semibold text-sm transition">SD 50 (ข้ออ้อย)</button>
+                            </div>
+                        </div>
+
+                        <!-- Diameter Selector -->
+                        <div>
+                            <label for="sim-diameter" class="block text-sm font-semibold text-slate-700 mb-1.5">2. เส้นผ่านศูนย์กลางระบุ (d)</label>
+                            <select id="sim-diameter" onchange="updateSimSpecs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-navy focus:ring-2 focus:ring-steel focus:border-steel">
+                                <option value="9">9 mm</option>
+                                <option value="12" selected>12 mm (มาตรฐานปฏิบัติการ 5)</option>
+                                <option value="16">16 mm</option>
+                                <option value="20">20 mm</option>
+                                <option value="25">25 mm</option>
+                                <option value="28">28 mm</option>
+                                <option value="32">32 mm</option>
+                            </select>
+                        </div>
+
+                        <!-- Specimen Condition -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">3. สภาพชิ้นตัวอย่าง</label>
+                            <div class="grid grid-cols-1 gap-2">
+                                <button onclick="setSimCondition('pass')" id="cond-pass" class="flex items-center gap-2 p-2.5 rounded-xl border-2 border-pass bg-emerald-50 text-emerald-900 text-sm font-semibold text-left transition">
+                                    <span class="w-4 h-4 rounded-full bg-pass shrink-0"></span>
+                                    <span>เหล็กได้มาตรฐาน (เหนียว - ผ่านเกณฑ์)</span>
+                                </button>
+                                <button onclick="setSimCondition('fail')" id="cond-fail" class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-fail text-slate-700 text-sm font-semibold text-left transition">
+                                    <span class="w-4 h-4 rounded-full bg-slate-300 shrink-0"></span>
+                                    <span>เหล็กเปราะ / ไม่ได้มาตรฐาน (เกิดรอยแตก)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Angle Slider & Action Buttons -->
+                        <div class="pt-2 border-t border-slate-100">
+                            <div class="flex justify-between items-center mb-1">
+                                <label for="sim-angle" class="text-sm font-semibold text-slate-700">ควบคุมมุมดัดโค้งด้วยมือ</label>
+                                <span id="sim-angle-val" class="text-base font-heading font-bold text-steel">0°</span>
+                            </div>
+                            <input type="range" id="sim-angle" min="0" max="180" value="0" oninput="onAngleSlider(this.value)" class="w-full cursor-pointer">
+                            <div class="flex gap-2 mt-3">
+                                <button id="btn-auto-bend" onclick="startAutoBend()" class="flex-1 py-2.5 px-4 rounded-xl bg-steel hover:bg-sky-700 text-white font-heading font-semibold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                                    <span>▶ เริ่มกดทดสอบอัตโนมัติ</span>
+                                </button>
+                                <button onclick="resetSimulator()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading font-semibold text-sm transition">
+                                    รีเซ็ต
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Engineering Specs Panel -->
+                    <div class="bg-navy text-white rounded-2xl p-5 shadow-md space-y-3">
+                        <h3 class="text-sm font-heading font-semibold text-sky-300 uppercase tracking-wider">ค่าคำนวณตามมาตรฐาน มอก.</h3>
+                        <div class="grid grid-cols-2 gap-3 text-sm">
+                            <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700">
+                                <div class="text-xs text-slate-400">มุมดัดโค้งเป้าหมาย</div>
+                                <div id="spec-angle" class="text-xl font-heading font-bold text-amberlab mt-0.5">180°</div>
+                            </div>
+                            <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700">
+                                <div class="text-xs text-slate-400">ขนาดหัวกด (D)</div>
+                                <div id="spec-mandrel" class="text-xl font-heading font-bold text-white mt-0.5">36 mm <span class="text-xs font-normal text-sky-300">(3d)</span></div>
+                            </div>
+                            <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700">
+                                <div class="text-xs text-slate-400">รัศมีหัวกด (r = D/2)</div>
+                                <div id="spec-radius" class="text-lg font-heading font-bold text-white mt-0.5">18 mm</div>
+                            </div>
+                            <div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700">
+                                <div class="text-xs text-slate-400">ระยะฐานรอง (L = 2r+3t)</div>
+                                <div id="spec-span" class="text-lg font-heading font-bold text-emerald-400 mt-0.5">72 mm</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Live UTM Canvas & Inspector -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h2 class="text-lg font-bold text-navy">เครื่องทดสอบอเนกประสงค์จำลอง (Universal Testing Machine)</h2>
+                                <p class="text-xs text-slate-500">แสดงการกดดัดโค้งด้วยความเร็วสม่ำเสมอและต่อเนื่อง พร้อมเกจวัดมุมและหน่วยแรงดึงที่ผิวด้านนอก</p>
+                            </div>
+                            <div id="sim-status-pill" class="px-3 py-1 rounded-full text-xs font-heading font-bold bg-slate-100 text-slate-600">
+                                พร้อมทดสอบ
+                            </div>
+                        </div>
+
+                        <!-- Responsive Canvas Container -->
+                        <div class="relative w-full bg-slate-900 rounded-xl overflow-hidden border border-slate-700" style="height: 390px;">
+                            <canvas id="utm-canvas" class="w-full h-full block"></canvas>
+                            <!-- Overlay Gauges -->
+                            <div class="absolute top-3 left-3 bg-navy/85 backdrop-blur text-white px-3 py-2 rounded-lg border border-slate-700 text-xs space-y-1">
+                                <div class="flex items-center justify-between gap-4">
+                                    <span class="text-slate-400">มุมดัดปัจจุบัน:</span>
+                                    <span id="hud-angle" class="font-mono font-bold text-amberlab text-sm">0.0°</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-4">
+                                    <span class="text-slate-400">หน่วยแรงดึงผิวด้านนอก:</span>
+                                    <span id="hud-stress" class="font-mono font-bold text-sky-400">0%</span>
+                                </div>
+                                <div class="w-36 h-1.5 bg-slate-700 rounded-full overflow-hidden mt-1">
+                                    <div id="hud-stress-bar" class="h-full bg-sky-400 transition-all duration-100" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Post-Test Outer Curve Inspector (Reveals when complete) -->
+                    <div id="sim-inspector" class="hidden bg-white rounded-2xl shadow-md border-2 border-sky-200 p-5">
+                        <div class="flex flex-col md:flex-row items-center gap-5">
+                            <!-- Zoomed Outer Curve SVG -->
+                            <div class="w-full md:w-56 shrink-0 bg-slate-100 rounded-xl p-2 border border-slate-200">
+                                <svg id="sim-zoom-svg" viewBox="0 0 220 130" class="w-full h-auto">
+                                    <rect width="220" height="130" rx="8" fill="#1e293b"/>
+                                    <text x="110" y="18" text-anchor="middle" font-family="Prompt" font-size="10" fill="#94a3b8">แว่นขยายผิวโค้งด้านนอก (20x)</text>
+                                    <!-- Curved Outer Surface -->
+                                    <path d="M 20 115 Q 110 25 200 115" fill="none" stroke="#64748b" stroke-width="34"/>
+                                    <path d="M 20 115 Q 110 25 200 115" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4" opacity="0.6"/>
+                                    <!-- Crack overlay if failed -->
+                                    <g id="sim-zoom-cracks" style="display:none;">
+                                        <path d="M 110 53 L 106 68 L 113 78 L 108 90" stroke="#ef4444" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                                        <path d="M 85 59 L 89 72 L 85 80" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+                                        <path d="M 135 59 L 131 73 L 135 81" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+                                    </g>
+                                </svg>
+                            </div>
+                            <div class="flex-1 space-y-2 text-center md:text-left">
+                                <div id="inspector-badge" class="inline-block px-3 py-1 rounded-full text-xs font-heading font-bold bg-pass text-white">
+                                    ผลการทดสอบ: ผ่านเกณฑ์มาตรฐาน
+                                </div>
+                                <h3 id="inspector-title" class="text-lg font-bold text-navy">ผิวโค้งด้านนอกเรียบสมบูรณ์ ไม่พบรอยแตกหรือรอยปริ</h3>
+                                <p id="inspector-desc" class="text-sm text-slate-600">
+                                    เหล็กเส้นสามารถผ่านการดัดโค้งเย็นที่มุม 180° ด้วยหัวกดขนาด 36 mm ได้โดยไม่เกิดรอยแตกที่ผิวด้านนอกซึ่งรับหน่วยแรงดึง
+                                </p>
+                                <div class="pt-2 flex flex-wrap gap-2 justify-center md:justify-start">
+                                    <button onclick="saveSimToReport()" class="px-4 py-2 rounded-xl bg-navy hover:bg-slate-800 text-white text-sm font-heading font-semibold shadow transition flex items-center gap-1.5">
+                                        <span>📋 บันทึกลงใบงาน (แท็บ 4)</span>
+                                    </button>
+                                    <button onclick="resetSimulator()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-heading font-semibold transition">
+                                        ทดสอบชิ้นใหม่
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 3: มาตรฐาน มอก. & เครื่องมือ (Standards & Apparatus) -->
+        <!-- ======================================================= -->
+        <section id="tab-standards" class="tab-panel space-y-6">
+            <!-- TIS Tables -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Table 2.7 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-base font-bold text-navy">ตารางที่ 2.7 สมบัติทางกลของเหล็กเส้นกลม (Round Bar)</h3>
+                        <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">มอก. 20-2543</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="bg-navy text-white">
+                                    <th class="p-3 rounded-tl-lg">สัญลักษณ์</th>
+                                    <th class="p-3 text-center">ขนาดระบุ (mm)</th>
+                                    <th class="p-3 text-center">มุมดัดโค้ง (องศา)</th>
+                                    <th class="p-3 rounded-tr-lg">เส้นผ่านศูนย์กลางหัวกด</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr class="hover:bg-sky-50/50">
+                                    <td class="p-3 font-bold text-steel">SR 24</td>
+                                    <td class="p-3 text-center">ทุกขนาด</td>
+                                    <td class="p-3 text-center font-bold">180°</td>
+                                    <td class="p-3">3 เท่าของเส้นผ่านศูนย์กลางระบุ (3d)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Reference Standards Badges -->
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">มาตรฐานอ้างอิงที่เกี่ยวข้อง</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-xs font-semibold text-steel">มอก. 20 – 2543 (เหล็กเส้นกลม)</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-xs font-semibold text-steel">มอก. 24 – 2536 (เหล็กข้ออ้อย)</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">มยธ. 103 – 2533</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">ASTM A 615 M-96</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">ASTM A 370-94</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table 2.8 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-base font-bold text-navy">ตารางที่ 2.8 สมบัติทางกลของเหล็กเส้นข้ออ้อย (Deformed Bar)</h3>
+                        <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">มอก. 20-2543</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="bg-navy text-white">
+                                    <th class="p-2.5 rounded-tl-lg">สัญลักษณ์</th>
+                                    <th class="p-2.5 text-center">ขนาดระบุ (mm)</th>
+                                    <th class="p-2.5 text-center">มุมดัดโค้ง</th>
+                                    <th class="p-2.5 rounded-tr-lg">เส้นผ่านศูนย์กลางหัวกด</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr class="hover:bg-sky-50/50">
+                                    <td class="p-2.5 font-bold text-steel">SD 30</td>
+                                    <td class="p-2.5 text-center">ไม่เกิน 16</td>
+                                    <td class="p-2.5 text-center font-bold">180°</td>
+                                    <td class="p-2.5">3 เท่าของขนาดระบุ (3d)</td>
+                                </tr>
+                                <tr class="hover:bg-sky-50/50">
+                                    <td class="p-2.5 font-bold text-steel">SD 30</td>
+                                    <td class="p-2.5 text-center">เกิน 16</td>
+                                    <td class="p-2.5 text-center font-bold">180°</td>
+                                    <td class="p-2.5">4 เท่าของขนาดระบุ (4d)</td>
+                                </tr>
+                                <tr class="hover:bg-sky-50/50">
+                                    <td class="p-2.5 font-bold text-steel">SD 40</td>
+                                    <td class="p-2.5 text-center">ทุกขนาด</td>
+                                    <td class="p-2.5 text-center font-bold">180°</td>
+                                    <td class="p-2.5">5 เท่าของขนาดระบุ (5d)</td>
+                                </tr>
+                                <tr class="hover:bg-amber-50/60">
+                                    <td class="p-2.5 font-bold text-amber-700">SD 50</td>
+                                    <td class="p-2.5 text-center">ไม่เกิน 25</td>
+                                    <td class="p-2.5 text-center font-bold text-amber-700">90°</td>
+                                    <td class="p-2.5">5 เท่าของขนาดระบุ (5d)</td>
+                                </tr>
+                                <tr class="hover:bg-amber-50/60">
+                                    <td class="p-2.5 font-bold text-amber-700">SD 50</td>
+                                    <td class="p-2.5 text-center">เกิน 25</td>
+                                    <td class="p-2.5 text-center font-bold text-amber-700">90°</td>
+                                    <td class="p-2.5">6 เท่าของขนาดระบุ (6d)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Mandrel & Span Quick Calculator -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-5 space-y-4">
+                        <h3 class="text-lg font-bold text-navy">เครื่องคำนวณขนาดหัวกด (D) และระยะฐานรอง (L)</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">ชั้นคุณภาพ</label>
+                                <select id="calc-grade" onchange="updateQuickCalc()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                                    <option value="SR24">SR 24</option>
+                                    <option value="SD30">SD 30</option>
+                                    <option value="SD40">SD 40</option>
+                                    <option value="SD50">SD 50</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">ขนาดระบุ d (mm)</label>
+                                <select id="calc-d" onchange="updateQuickCalc()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                                    <option value="9">9 mm</option>
+                                    <option value="12" selected>12 mm</option>
+                                    <option value="16">16 mm</option>
+                                    <option value="20">20 mm</option>
+                                    <option value="25">25 mm</option>
+                                    <option value="28">28 mm</option>
+                                    <option value="32">32 mm</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+                                <div class="text-[11px] text-slate-500">หัวกด (D)</div>
+                                <div id="qc-D" class="text-lg font-heading font-bold text-steel">36 mm</div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                                <div class="text-[11px] text-slate-500">มุมดัดโค้ง</div>
+                                <div id="qc-angle" class="text-lg font-heading font-bold text-amber-700">180°</div>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                                <div class="text-[11px] text-slate-500">ระยะ L (2r+3t)</div>
+                                <div id="qc-L" class="text-lg font-heading font-bold text-emerald-700">72 mm</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Live Scaled SVG Cross-section -->
+                    <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-3">
+                        <svg id="calc-svg" viewBox="0 0 500 150" class="w-full h-36">
+                            <!-- Dynamically updated by JS -->
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Illustrated Apparatus Cards -->
+            <div>
+                <h2 class="text-xl font-bold text-navy mb-4">เครื่องมือที่ใช้ในการทดสอบ (4 รายการหลัก)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Apparatus 1: UTM -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row gap-4 items-center">
+                        <svg viewBox="0 0 140 140" class="w-32 h-32 shrink-0 bg-slate-50 rounded-xl border border-slate-200 p-2">
+                            <rect x="20" y="115" width="100" height="14" rx="3" fill="#334155"/>
+                            <rect x="30" y="20" width="10" height="95" fill="#94a3b8"/>
+                            <rect x="100" y="20" width="10" height="95" fill="#94a3b8"/>
+                            <rect x="24" y="14" width="92" height="14" rx="3" fill="#0f172a"/>
+                            <rect x="58" y="28" width="24" height="32" fill="#0284c7"/>
+                            <rect x="44" y="75" width="52" height="10" rx="2" fill="#f59e0b"/>
+                            <circle cx="70" cy="64" r="6" fill="#0f172a"/>
+                        </svg>
+                        <div>
+                            <span class="text-xs font-bold text-steel">เครื่องมือที่ 1</span>
+                            <h3 class="text-base font-bold text-navy">เครื่องทดสอบอเนกประสงค์ (UTM)</h3>
+                            <p class="text-sm text-slate-600 mt-1">ใช้สำหรับให้แรงกดดัดโค้งชิ้นตัวอย่างเหล็กเส้นด้วยความเร็วที่สม่ำเสมอและต่อเนื่องตลอดการทดสอบ</p>
+                        </div>
+                    </div>
+
+                    <!-- Apparatus 2: U-Punch & Scale -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row gap-4 items-center">
+                        <svg viewBox="0 0 140 140" class="w-32 h-32 shrink-0 bg-slate-50 rounded-xl border border-slate-200 p-2">
+                            <!-- U-Punch -->
+                            <path d="M 30 16 L 56 16 L 56 54 A 13 13 0 0 1 30 54 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                            <circle cx="24" cy="82" r="10" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                            <circle cx="62" cy="82" r="10" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                            <!-- Digital Scale -->
+                            <rect x="80" y="76" width="52" height="44" rx="6" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                            <rect x="88" y="68" width="36" height="8" rx="2" fill="#94a3b8"/>
+                            <rect x="88" y="90" width="36" height="16" rx="2" fill="#0f172a"/>
+                            <text x="106" y="102" text-anchor="middle" font-family="monospace" font-size="9" fill="#10b981">1.0 g</text>
+                        </svg>
+                        <div>
+                            <span class="text-xs font-bold text-steel">เครื่องมือที่ 2</span>
+                            <h3 class="text-base font-bold text-navy">หัวกดรูปตัว U, ฐานรองรับ &amp; เครื่องชั่ง 1 g</h3>
+                            <p class="text-sm text-slate-600 mt-1">หัวกดและบ่าฐานรองรับทั้งสองข้างที่ทำให้เหล็กโค้งเป็นรูปตัว U พร้อมเครื่องชั่งความละเอียด 1 กรัม</p>
+                        </div>
+                    </div>
+
+                    <!-- Apparatus 3: Steel Ruler -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row gap-4 items-center">
+                        <svg viewBox="0 0 140 140" class="w-32 h-32 shrink-0 bg-slate-50 rounded-xl border border-slate-200 p-2">
+                            <g transform="rotate(-25 70 70)">
+                                <rect x="10" y="54" width="120" height="32" rx="3" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                                <g stroke="#334155" stroke-width="1.5">
+                                    <line x1="22" y1="54" x2="22" y2="66"/>
+                                    <line x1="34" y1="54" x2="34" y2="62"/>
+                                    <line x1="46" y1="54" x2="46" y2="66"/>
+                                    <line x1="58" y1="54" x2="58" y2="62"/>
+                                    <line x1="70" y1="54" x2="70" y2="66"/>
+                                    <line x1="82" y1="54" x2="82" y2="62"/>
+                                    <line x1="94" y1="54" x2="94" y2="66"/>
+                                    <line x1="106" y1="54" x2="106" y2="62"/>
+                                    <line x1="118" y1="54" x2="118" y2="66"/>
+                                </g>
+                                <circle cx="122" cy="70" r="3" fill="#f8fafc" stroke="#334155"/>
+                            </g>
+                        </svg>
+                        <div>
+                            <span class="text-xs font-bold text-steel">เครื่องมือที่ 3</span>
+                            <h3 class="text-base font-bold text-navy">บรรทัดเหล็ก (Steel Ruler)</h3>
+                            <p class="text-sm text-slate-600 mt-1">ใช้วัดความยาวชิ้นทดสอบเหล็กเส้น ตรวจสอบระยะห่างฐานรองรับ และกำหนดจุดกึ่งกลางก่อนทำการกดดัดโค้ง</p>
+                        </div>
+                    </div>
+
+                    <!-- Apparatus 4: Interactive Vernier Caliper -->
+                    <div class="bg-white rounded-2xl shadow-sm border-2 border-sky-200 p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-bold text-steel">เครื่องมือที่ 4 • ทดลองเลื่อนวัดขนาด!</span>
+                                <h3 class="text-base font-bold text-navy">เวอร์เนียร์คาลิเปอร์ (±0.05 mm, ละเอียด 0.1 mm)</h3>
+                            </div>
+                            <span id="vernier-readout" class="px-2.5 py-1 rounded-lg bg-navy text-amberlab font-mono font-bold text-sm">12.0 mm</span>
+                        </div>
+                        <!-- Interactive Vernier SVG -->
+                        <svg viewBox="0 0 360 110" class="w-full h-28 bg-slate-50 rounded-xl border border-slate-200">
+                            <!-- Main Scale Beam -->
+                            <rect x="20" y="34" width="320" height="22" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+                            <!-- Fixed Jaw -->
+                            <path d="M 20 34 L 20 96 L 34 86 L 34 56 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                            <!-- Scale Ticks (1 mm = 8px, starting at x=34) -->
+                            <g stroke="#334155" stroke-width="1">
+                                <line x1="34" y1="34" x2="34" y2="44"/><text x="34" y="53" text-anchor="middle" font-size="7">0</text>
+                                <line x1="74" y1="34" x2="74" y2="44"/><text x="74" y="53" text-anchor="middle" font-size="7">5</text>
+                                <line x1="114" y1="34" x2="114" y2="44"/><text x="114" y="53" text-anchor="middle" font-size="7">10</text>
+                                <line x1="154" y1="34" x2="154" y2="44"/><text x="154" y="53" text-anchor="middle" font-size="7">15</text>
+                                <line x1="194" y1="34" x2="194" y2="44"/><text x="194" y="53" text-anchor="middle" font-size="7">20</text>
+                                <line x1="234" y1="34" x2="234" y2="44"/><text x="234" y="53" text-anchor="middle" font-size="7">25</text>
+                                <line x1="274" y1="34" x2="274" y2="44"/><text x="274" y="53" text-anchor="middle" font-size="7">30</text>
+                            </g>
+                            <!-- Steel Bar Cross-section (12mm = 96px wide, centered between x=34 and x=130) -->
+                            <circle cx="82" cy="76" r="22" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="82" y="79" text-anchor="middle" font-family="Prompt" font-size="9" fill="#fff" font-weight="700">12 mm</text>
+                            <!-- Sliding Jaw (moves via JS) -->
+                            <g id="vernier-jaw" transform="translate(96, 0)">
+                                <path d="M 34 30 L 104 30 L 104 60 L 48 60 L 48 86 L 34 96 Z" fill="#0284c7" fill-opacity="0.85" stroke="#0f172a" stroke-width="1.5"/>
+                                <line x1="34" y1="30" x2="34" y2="60" stroke="#f59e0b" stroke-width="2"/>
+                                <text x="68" y="49" text-anchor="middle" font-family="Prompt" font-size="8.5" fill="#fff" font-weight="700">สเกลเวอร์เนียร์</text>
+                            </g>
+                        </svg>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-slate-500">เลื่อนปากวัด:</span>
+                            <input type="range" id="vernier-slider" min="0" max="25" step="0.1" value="12.0" oninput="updateVernier(this.value)" class="flex-1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 4: ปฏิบัติการ & ใบงาน (Lab 5 Guide & Report Sheet)  -->
+        <!-- ======================================================= -->
+        <section id="tab-lab" class="tab-panel space-y-6">
+            <!-- Lab 5 Header & 6-Step Procedure -->
+            <div id="lab-steps-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">การทดสอบครั้งที่ 5</span>
+                        <h2 class="text-xl font-bold text-navy mt-1">ขั้นตอนการปฏิบัติการทดสอบการดัดโค้งเย็น</h2>
+                        <p class="text-sm text-slate-600">ชิ้นตัวอย่าง: เหล็กเส้นกลม <strong>SR 24 ขนาด 12 mm (3 ตัวอย่าง)</strong> และเหล็กเส้นข้ออ้อย <strong>SD 30 ขนาด 12 mm (3 ตัวอย่าง)</strong></p>
+                    </div>
+                    <div class="text-right">
+                        <span id="step-progress" class="text-xs font-heading font-bold px-3 py-1.5 rounded-full bg-sky-50 text-steel border border-sky-200">เช็กลิสต์: 0 / 6 ขั้นตอน</span>
+                    </div>
+                </div>
+
+                <!-- 6 Step Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <label class="cursor-pointer rounded-xl border border-slate-200 p-4 hover:border-steel transition flex gap-3 items-start bg-slate-50/50">
+                        <input type="checkbox" onchange="updateStepCount()" class="step-chk mt-1 w-4 h-4 accent-steel rounded">
+                        <div class="text-sm">
+                            <div class="font-bold text-navy">ขั้นตอนที่ 1: เตรียมชิ้นทดสอบ</div>
+                            <p class="text-slate-600 mt-1">ใช้ชิ้นทดสอบชุดละ <strong>3 ชิ้น</strong> ซึ่งตัดมาจากชิ้นตัวอย่างต่างชิ้นกัน</p>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer rounded-xl border border-slate-200 p-4 hover:border-steel transition flex gap-3 items-start bg-slate-50/50">
+                        <input type="checkbox" onchange="updateStepCount()" class="step-chk mt-1 w-4 h-4 accent-steel rounded">
+                        <div class="text-sm">
+                            <div class="font-bold text-navy">ขั้นตอนที่ 2: รักษาสภาพเดิม</div>
+                            <p class="text-slate-600 mt-1">สภาพชิ้นทดสอบต้องเป็นไปตามสภาพเดิม <strong>ห้ามผ่านกรรมวิธีทางความร้อน</strong>แต่อย่างใด</p>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer rounded-xl border border-slate-200 p-4 hover:border-steel transition flex gap-3 items-start bg-slate-50/50">
+                        <input type="checkbox" onchange="updateStepCount()" class="step-chk mt-1 w-4 h-4 accent-steel rounded">
+                        <div class="text-sm">
+                            <div class="font-bold text-navy">ขั้นตอนที่ 3: ติดตั้งบนชุดทดสอบ</div>
+                            <p class="text-slate-600 mt-1">วางบนฐานรองรับโดยให้<strong>ปลายทั้งสองข้างโผล่พ้นบ่า</strong>ของฐานที่รองรับ</p>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer rounded-xl border border-slate-200 p-4 hover:border-steel transition flex gap-3 items-start bg-slate-50/50">
+                        <input type="checkbox" onchange="updateStepCount()" class="step-chk mt-1 w-4 h-4 accent-steel rounded">
+                        <div class="text-sm">
+                            <div class="font-bold text-navy">ขั้นตอนที่ 4: กดดัดโค้งตรงกึ่งกลาง</div>
+                            <p class="text-slate-600 mt-1">กดด้วยหัวกดรูปตัว U โดยใช้<strong>ความเร็วสม่ำเสมอและต่อเนื่อง</strong>จนเสร็จ</p>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer rounded-xl border border-slate-200 p-4 hover:border-steel transition flex gap-3 items-start bg-slate-50/50">
+                        <input type="checkbox" onchange="updateStepCount()" class="step-chk mt-1 w-4 h-4 accent-steel rounded">
+                        <div class="text-sm">
+                            <div class="font-bold text-navy">ขั้นตอนที่ 5: สังเกตผิวโค้งด้านนอก</div>
+                            <p class="text-slate-600 mt-1">ตรวจสอบตรงส่วนโค้งด้านนอกว่ามี<strong>รอยแตกหรือรอยปริ</strong>หรือไม่</p>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer rounded-xl border border-slate-200 p-4 hover:border-steel transition flex gap-3 items-start bg-slate-50/50">
+                        <input type="checkbox" onchange="updateStepCount()" class="step-chk mt-1 w-4 h-4 accent-steel rounded">
+                        <div class="text-sm">
+                            <div class="font-bold text-navy">ขั้นตอนที่ 6: วาดรูปรอยแตก</div>
+                            <p class="text-slate-600 mt-1">หากตรวจพบรอยแตก ให้<strong>วาดรูปลักษณะรอยแตก</strong>ลงในใบงานด้านล่าง</p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Figure 1 SVG Diagram -->
+                <div class="mt-5 bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row items-center gap-4">
+                    <svg viewBox="0 0 320 110" class="w-64 h-24 shrink-0">
+                        <!-- U-Punch -->
+                        <path d="M 142 6 L 178 6 L 178 38 A 18 18 0 0 1 142 38 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+                        <!-- Steel Bar -->
+                        <rect x="25" y="58" width="270" height="8" rx="2" fill="#334155"/>
+                        <!-- Support Rollers & Bases -->
+                        <circle cx="115" cy="76" r="10" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                        <circle cx="205" cy="76" r="10" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                        <polygon points="40,104 115,76 115,104" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                        <polygon points="280,104 205,76 205,104" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                    </svg>
+                    <div class="text-sm text-slate-700">
+                        <strong class="text-navy">รูปที่ 1 การกดตัวอย่างทดสอบด้วยหัวกดรูปตัว U</strong>
+                        <p class="text-xs text-slate-500 mt-1">ติดตั้งเหล็กเส้นพาดบนลูกกลิ้งของฐานรองรับทั้งสองข้าง โดยให้ปลายทั้งสองโผล่พ้นบ่า และกดหัวกดรูปตัว U ลงตรงกึ่งกลาง</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Digital Lab Report -->
+            <div id="lab-report-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-navy">ใบงานสรุปผลการทดสอบ (การทดสอบครั้งที่ 5)</h2>
+                        <p class="text-xs text-slate-500">สามารถพิมพ์ข้อมูลลงตารางได้โดยตรง หรือกดบันทึกผลจากแท็บ "ห้องแล็บจำลอง"</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 no-print">
+                        <button onclick="fillSampleReport()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-heading font-semibold transition">
+                            ✨ เติมข้อมูลตัวอย่าง
+                        </button>
+                        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-slate-800 text-white text-xs sm:text-sm font-heading font-semibold transition flex items-center gap-1.5">
+                            <span>🖨️ พิมพ์ใบงาน (Print)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Student Info -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ-นามสกุล ผู้ทดสอบ</label>
+                        <input type="text" id="rep-name" placeholder="กรอกชื่อ-นามสกุล / กลุ่มที่..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-steel">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่ทดสอบ</label>
+                        <input type="date" id="rep-date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-steel">
+                    </div>
+                </div>
+
+                <!-- Editable Results Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300">
+                        <thead>
+                            <tr class="bg-navy text-white">
+                                <th rowspan="2" class="border border-slate-600 p-2 text-center w-10">NO.</th>
+                                <th rowspan="2" class="border border-slate-600 p-2 text-left min-w-[180px]">Description</th>
+                                <th colspan="3" class="border border-slate-600 p-2 text-center">เหล็กเส้นกลม (SR 24)</th>
+                                <th colspan="3" class="border border-slate-600 p-2 text-center">เหล็กข้ออ้อย (SD 30)</th>
+                            </tr>
+                            <tr class="bg-slate-800 text-slate-200">
+                                <th class="border border-slate-600 p-1.5 text-center w-16">1</th>
+                                <th class="border border-slate-600 p-1.5 text-center w-16">2</th>
+                                <th class="border border-slate-600 p-1.5 text-center w-16">3</th>
+                                <th class="border border-slate-600 p-1.5 text-center w-16">1</th>
+                                <th class="border border-slate-600 p-1.5 text-center w-16">2</th>
+                                <th class="border border-slate-600 p-1.5 text-center w-16">3</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-tbody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Crack Sketchpad & Conclusion -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+                    <!-- Sketchpad -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm font-bold text-navy">กระดานวาดรูปลักษณะรอยแตก (ขั้นตอนที่ 6)</label>
+                            <div class="flex gap-1.5 no-print">
+                                <button onclick="setSketchTool('pen')" id="tool-pen" class="px-2.5 py-1 rounded-lg bg-fail text-white text-xs font-semibold">✏️ ปากกา</button>
+                                <button onclick="setSketchTool('eraser')" id="tool-eraser" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">🧽 ยางลบ</button>
+                                <button onclick="clearSketch()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">ล้างกระดาน</button>
+                            </div>
+                        </div>
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden touch-none">
+                            <canvas id="sketch-canvas" class="w-full h-44 block cursor-crosshair"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Conclusion Textarea -->
+                    <div class="space-y-2 flex flex-col">
+                        <label for="rep-conclusion" class="text-sm font-bold text-navy">วิจารณ์และสรุปผล</label>
+                        <textarea id="rep-conclusion" rows="6" placeholder="บันทึกการวิจารณ์และสรุปผลการทดสอบ..." class="flex-1 w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-steel"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 5: แบบทดสอบ (Interactive Gamified Quiz)              -->
+        <!-- ======================================================= -->
+        <section id="tab-quiz" class="tab-panel">
+            <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-steel">ทดสอบความเข้าใจ</span>
+                        <h2 class="text-xl font-bold text-navy">แบบทดสอบเรื่องการดัดโค้งเย็นของเหล็กเส้น (8 ข้อ)</h2>
+                    </div>
+                    <div id="quiz-score-badge" class="px-3 py-1 rounded-full bg-slate-100 text-navy font-heading font-bold text-sm">
+                        คะแนน: 0 / 8
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+                    <div id="quiz-progress-bar" class="h-full bg-steel transition-all duration-300" style="width: 12.5%"></div>
+                </div>
+
+                <!-- Question Container -->
+                <div id="quiz-container" class="space-y-4">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            สื่อการสอนอินเตอร์แอคทีฟ วิศวกรรมโยธา • บทที่ 2.5 การดัดโค้งเย็นและการวัดขนาดระบุของเหล็กเส้น (มอก. 20-2543 &amp; มอก. 24-2536)
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-navy text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium max-w-sm">
+        <span class="w-6 h-6 rounded-full bg-pass text-white flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+        <span id="toast-msg">บันทึกข้อมูลเรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        /* =========================================================
+           1. NAVIGATION, PRESENTATION MODE & TOAST
+           ========================================================= */
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active', 'bg-steel', 'text-white', 'shadow');
+                b.classList.add('text-slate-300');
+            });
+
+            document.getElementById('tab-' + tabId).classList.add('active');
+            const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active', 'bg-steel', 'text-white', 'shadow');
+                activeBtn.classList.remove('text-slate-300');
+            }
+
+            // Resize canvases when their tabs become visible
+            if (tabId === 'simulator') {
+                setTimeout(() => { resizeUtmCanvas(); drawUtm(); }, 50);
+            } else if (tabId === 'lab') {
+                setTimeout(() => { initSketchCanvas(); }, 50);
+            }
+        }
+
+        function togglePresentationMode() {
+            document.body.classList.toggle('presentation-mode');
+            const isPres = document.body.classList.contains('presentation-mode');
+            document.getElementById('pres-label').textContent = isPres ? 'ออกจากโหมดนำเสนอ' : 'โหมดนำเสนอ';
+            setTimeout(() => { resizeUtmCanvas(); drawUtm(); }, 100);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+        }
+
+        /* =========================================================
+           2. TAB 1: SURFACE INSPECTION & 3 BENDING METHODS ANIMATION
+           ========================================================= */
+        function setInspectionMode(mode) {
+            const isPass = mode === 'pass';
+            document.getElementById('insp-btn-pass').className = isPass
+                ? 'flex-1 py-1.5 px-3 rounded-lg text-sm font-heading font-semibold bg-pass text-white shadow transition'
+                : 'flex-1 py-1.5 px-3 rounded-lg text-sm font-heading font-semibold text-slate-600 hover:text-navy transition';
+            document.getElementById('insp-btn-fail').className = !isPass
+                ? 'flex-1 py-1.5 px-3 rounded-lg text-sm font-heading font-semibold bg-fail text-white shadow transition'
+                : 'flex-1 py-1.5 px-3 rounded-lg text-sm font-heading font-semibold text-slate-600 hover:text-navy transition';
+
+            document.getElementById('inspection-cracks').style.display = isPass ? 'none' : 'block';
+            document.getElementById('lens-pass').style.display = isPass ? 'block' : 'none';
+            document.getElementById('lens-fail').style.display = isPass ? 'none' : 'block';
+            document.getElementById('insp-badge-bg').setAttribute('fill', isPass ? '#10b981' : '#ef4444');
+            document.getElementById('insp-badge-text').textContent = isPass ? 'ผ่านเกณฑ์: ไม่มีรอยแตก' : 'ไม่ผ่านเกณฑ์: พบรอยแตก';
+        }
+
+        // Virtual Magnifying Glass Hover
+        const inspBox = document.getElementById('inspection-box');
+        const magLens = document.getElementById('magnifier-lens');
+        inspBox.addEventListener('mousemove', (e) => {
+            const rect = inspBox.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            magLens.style.display = 'block';
+            magLens.style.left = x + 'px';
+            magLens.style.top = y + 'px';
+        });
+        inspBox.addEventListener('mouseleave', () => {
+            magLens.style.display = 'none';
+        });
+
+        // 3 Bending Methods Animations
+        const methodAnimFrames = {};
+        function animateMethod(type) {
+            cancelAnimationFrame(methodAnimFrames[type]);
+            let progress = 0;
+            function step() {
+                progress += 0.02;
+                if (progress > 1) progress = 1;
+                const ease = 1 - Math.pow(1 - progress, 3);
+
+                if (type === 'pressing') {
+                    const dy = ease * 42;
+                    document.getElementById('pb-punch').setAttribute('transform', `translate(0, ${dy})`);
+                    const tipY = 108 + dy;
+                    const endY = 108 - ease * 36;
+                    const endXLeft = 40 + ease * 26;
+                    const endXRight = 260 - ease * 26;
+                    document.getElementById('pb-bar').setAttribute('d',
+                        `M ${endXLeft} ${endY} L 122 ${tipY - 12} Q 150 ${tipY + 14} 178 ${tipY - 12} L ${endXRight} ${endY}`
+                    );
+                } else if (type === 'winding') {
+                    const angle = ease * Math.PI * 0.85; // wind up to ~153 deg
+                    const cx = 135, cy = 110, R = 28;
+                    const startAngle = Math.PI / 2;
+                    const endAngle = startAngle + angle;
+                    const ax = cx + R * Math.cos(endAngle);
+                    const ay = cy + R * Math.sin(endAngle);
+                    // Tangent vector for free arm
+                    const tx = -Math.sin(endAngle);
+                    const ty = Math.cos(endAngle);
+                    const armLen = 90;
+                    const ex = ax + tx * armLen;
+                    const ey = ay + ty * armLen;
+                    const largeArc = angle > Math.PI ? 1 : 0;
+                    document.getElementById('wb-bar').setAttribute('d',
+                        `M 135 138 A ${R} ${R} 0 ${largeArc} 1 ${ax.toFixed(1)} ${ay.toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)}`
+                    );
+                } else if (type === 'vblock') {
+                    const dy = ease * 58;
+                    document.getElementById('vb-punch').setAttribute('transform', `translate(0, ${dy})`);
+                    const midY = 96 + dy;
+                    const endY = 96 - ease * 38;
+                    const leftX = 55 + ease * 24;
+                    const rightX = 245 - ease * 24;
+                    document.getElementById('vb-bar').setAttribute('d',
+                        `M ${leftX} ${endY} L 136 ${midY - 8} Q 150 ${midY + 8} 164 ${midY - 8} L ${rightX} ${endY}`
+                    );
+                }
+
+                if (progress < 1) {
+                    methodAnimFrames[type] = requestAnimationFrame(step);
+                }
+            }
+            methodAnimFrames[type] = requestAnimationFrame(step);
+        }
+
+        function resetMethod(type) {
+            cancelAnimationFrame(methodAnimFrames[type]);
+            if (type === 'pressing') {
+                document.getElementById('pb-punch').setAttribute('transform', 'translate(0, 0)');
+                document.getElementById('pb-bar').setAttribute('d', 'M 40 108 L 260 108');
+            } else if (type === 'winding') {
+                document.getElementById('wb-bar').setAttribute('d', 'M 135 138 L 35 138');
+            } else if (type === 'vblock') {
+                document.getElementById('vb-punch').setAttribute('transform', 'translate(0, 0)');
+                document.getElementById('vb-bar').setAttribute('d', 'M 55 96 L 245 96');
+            }
+        }
+
+        /* =========================================================
+           3. TIS ENGINEERING SPECS CALCULATOR (SHARED)
+           ========================================================= */
+        function getTisSpecs(grade, d) {
+            let mult = 3;
+            let targetAngle = 180;
+            if (grade === 'SR24') {
+                mult = 3; targetAngle = 180;
+            } else if (grade === 'SD30') {
+                mult = (d <= 16) ? 3 : 4; targetAngle = 180;
+            } else if (grade === 'SD40') {
+                mult = 5; targetAngle = 180;
+            } else if (grade === 'SD50') {
+                mult = (d <= 25) ? 5 : 6; targetAngle = 90;
+            }
+            const D = mult * d;
+            const r = D / 2;
+            const L = 2 * r + 3 * d; // L = D + 3d
+            return { grade, d, mult, D, r, L, targetAngle };
+        }
+
+        /* =========================================================
+           4. TAB 2: INTERACTIVE UTM SIMULATOR (HTML5 CANVAS)
+           ========================================================= */
+        const simState = {
+            grade: 'SR24',
+            d: 12,
+            condition: 'pass', // 'pass' | 'fail'
+            angle: 0,
+            animating: false,
+            animId: null
+        };
+
+        const utmCanvas = document.getElementById('utm-canvas');
+        const utmCtx = utmCanvas.getContext('2d');
+
+        function resizeUtmCanvas() {
+            const parent = utmCanvas.parentElement;
+            if (!parent || parent.clientWidth === 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            utmCanvas.width = parent.clientWidth * dpr;
+            utmCanvas.height = parent.clientHeight * dpr;
+            utmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function setSimGrade(grade) {
+            simState.grade = grade;
+            document.querySelectorAll('.sim-grade-btn').forEach(btn => {
+                const active = btn.dataset.grade === grade;
+                btn.className = active
+                    ? 'sim-grade-btn py-2 px-3 rounded-xl border-2 border-steel bg-sky-50 text-steel font-heading font-semibold text-sm transition'
+                    : 'sim-grade-btn py-2 px-3 rounded-xl border border-slate-200 hover:border-steel text-slate-700 font-heading font-semibold text-sm transition';
+            });
+            resetSimulator();
+        }
+
+        function setSimCondition(cond) {
+            simState.condition = cond;
+            const isPass = cond === 'pass';
+            document.getElementById('cond-pass').className = isPass
+                ? 'flex items-center gap-2 p-2.5 rounded-xl border-2 border-pass bg-emerald-50 text-emerald-900 text-sm font-semibold text-left transition'
+                : 'flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-pass text-slate-700 text-sm font-semibold text-left transition';
+            document.getElementById('cond-fail').className = !isPass
+                ? 'flex items-center gap-2 p-2.5 rounded-xl border-2 border-fail bg-red-50 text-red-900 text-sm font-semibold text-left transition'
+                : 'flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-fail text-slate-700 text-sm font-semibold text-left transition';
+            drawUtm();
+            if (simState.angle >= getTisSpecs(simState.grade, simState.d).targetAngle) {
+                showInspector();
+            }
+        }
+
+        function updateSimSpecs() {
+            simState.d = parseInt(document.getElementById('sim-diameter').value, 10);
+            const specs = getTisSpecs(simState.grade, simState.d);
+            document.getElementById('spec-angle').textContent = specs.targetAngle + '°';
+            document.getElementById('spec-mandrel').innerHTML = `${specs.D} mm <span class="text-xs font-normal text-sky-300">(${specs.mult}d)</span>`;
+            document.getElementById('spec-radius').textContent = specs.r + ' mm';
+            document.getElementById('spec-span').textContent = specs.L + ' mm';
+            document.getElementById('sim-angle').max = specs.targetAngle;
+            if (simState.angle > specs.targetAngle) {
+                simState.angle = specs.targetAngle;
+                document.getElementById('sim-angle').value = simState.angle;
+            }
+            drawUtm();
+        }
+
+        function onAngleSlider(val) {
+            stopAutoBend();
+            simState.angle = parseFloat(val);
+            updateSimHud();
+            drawUtm();
+            const specs = getTisSpecs(simState.grade, simState.d);
+            if (simState.angle >= specs.targetAngle) {
+                showInspector();
+            } else {
+                document.getElementById('sim-inspector').classList.add('hidden');
+            }
+        }
+
+        function startAutoBend() {
+            const specs = getTisSpecs(simState.grade, simState.d);
+            if (simState.angle >= specs.targetAngle) {
+                simState.angle = 0;
+            }
+            simState.animating = true;
+            document.getElementById('sim-inspector').classList.add('hidden');
+            document.getElementById('sim-status-pill').textContent = 'กำลังกดทดสอบ...';
+            document.getElementById('sim-status-pill').className = 'px-3 py-1 rounded-full text-xs font-heading font-bold bg-amber-100 text-amber-800';
+
+            function loop() {
+                if (!simState.animating) return;
+                simState.angle += 1.4;
+                if (simState.angle >= specs.targetAngle) {
+                    simState.angle = specs.targetAngle;
+                    simState.animating = false;
+                    document.getElementById('sim-angle').value = simState.angle;
+                    updateSimHud();
+                    drawUtm();
+                    showInspector();
+                    return;
+                }
+                document.getElementById('sim-angle').value = simState.angle;
+                updateSimHud();
+                drawUtm();
+                simState.animId = requestAnimationFrame(loop);
+            }
+            simState.animId = requestAnimationFrame(loop);
+        }
+
+        function stopAutoBend() {
+            simState.animating = false;
+            cancelAnimationFrame(simState.animId);
+        }
+
+        function resetSimulator() {
+            stopAutoBend();
+            simState.angle = 0;
+            document.getElementById('sim-angle').value = 0;
+            document.getElementById('sim-inspector').classList.add('hidden');
+            document.getElementById('sim-status-pill').textContent = 'พร้อมทดสอบ';
+            document.getElementById('sim-status-pill').className = 'px-3 py-1 rounded-full text-xs font-heading font-bold bg-slate-100 text-slate-600';
+            updateSimSpecs();
+            updateSimHud();
+            drawUtm();
+        }
+
+        function updateSimHud() {
+            const specs = getTisSpecs(simState.grade, simState.d);
+            const pct = Math.min(100, Math.round((simState.angle / specs.targetAngle) * 100));
+            document.getElementById('sim-angle-val').textContent = Math.round(simState.angle) + '°';
+            document.getElementById('hud-angle').textContent = simState.angle.toFixed(1) + '°';
+            document.getElementById('hud-stress').textContent = pct + '%';
+            const bar = document.getElementById('hud-stress-bar');
+            bar.style.width = pct + '%';
+            bar.className = (simState.condition === 'fail' && pct > 75)
+                ? 'h-full bg-fail transition-all duration-100'
+                : 'h-full bg-sky-400 transition-all duration-100';
+        }
+
+        function showInspector() {
+            const specs = getTisSpecs(simState.grade, simState.d);
+            const isPass = simState.condition === 'pass';
+            const insp = document.getElementById('sim-inspector');
+            insp.classList.remove('hidden');
+            insp.className = isPass
+                ? 'bg-white rounded-2xl shadow-md border-2 border-emerald-300 p-5'
+                : 'bg-white rounded-2xl shadow-md border-2 border-red-300 p-5';
+
+            document.getElementById('sim-zoom-cracks').style.display = isPass ? 'none' : 'block';
+            const badge = document.getElementById('inspector-badge');
+            badge.textContent = isPass ? 'ผลการทดสอบ: ผ่านเกณฑ์มาตรฐาน (PASS)' : 'ผลการทดสอบ: ไม่ผ่านเกณฑ์มาตรฐาน (FAIL)';
+            badge.className = isPass
+                ? 'inline-block px-3 py-1 rounded-full text-xs font-heading font-bold bg-pass text-white'
+                : 'inline-block px-3 py-1 rounded-full text-xs font-heading font-bold bg-fail text-white';
+
+            document.getElementById('inspector-title').textContent = isPass
+                ? 'ผิวโค้งด้านนอกเรียบสมบูรณ์ ไม่พบรอยแตกหรือรอยปริ'
+                : 'ตรวจพบรอยแตกและรอยปริที่ผิวโค้งด้านนอก!';
+            document.getElementById('inspector-desc').textContent = isPass
+                ? `เหล็กเส้น ${specs.grade} ขนาด ${specs.d} mm ผ่านการดัดโค้งเย็นมุม ${specs.targetAngle}° ด้วยหัวกดขนาด ${specs.D} mm โดยไม่เกิดรอยแตก`
+                : `เหล็กเส้น ${specs.grade} ขนาด ${specs.d} mm เกิดรอยแตกร้าวที่ผิวด้านนอกซึ่งรับหน่วยแรงดึง ไม่ผ่านมาตรฐาน มอก.`;
+
+            const pill = document.getElementById('sim-status-pill');
+            pill.textContent = isPass ? 'เสร็จสิ้น: ผ่านเกณฑ์' : 'เสร็จสิ้น: ไม่ผ่านเกณฑ์';
+            pill.className = isPass
+                ? 'px-3 py-1 rounded-full text-xs font-heading font-bold bg-emerald-100 text-emerald-800'
+                : 'px-3 py-1 rounded-full text-xs font-heading font-bold bg-red-100 text-red-800';
+        }
+
+        function drawUtm() {
+            const w = utmCanvas.clientWidth;
+            const h = utmCanvas.clientHeight;
+            if (w === 0 || h === 0) return;
+
+            const ctx = utmCtx;
+            ctx.clearRect(0, 0, w, h);
+
+            const specs = getTisSpecs(simState.grade, simState.d);
+            const cx = w / 2;
+            const baseY = h - 52;
+
+            // Grid background
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < w; gx += 25) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+            }
+            for (let gy = 0; gy < h; gy += 25) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+            }
+
+            // Proportional Scaling
+            const barThick = Math.max(10, Math.min(20, specs.d * 0.65));
+            const mandrelR = Math.max(16, Math.min(44, (specs.mult * barThick) / 2.2));
+            const rollerR = 24;
+            const halfSpan = mandrelR + barThick + rollerR + 6;
+            const rollerY = baseY - rollerR - 22;
+
+            // Base Platens
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(cx - halfSpan - 60, baseY, (halfSpan + 60) * 2, 24);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(cx - halfSpan - 45, rollerY + rollerR, 48, baseY - (rollerY + rollerR));
+            ctx.fillRect(cx + halfSpan - 3, rollerY + rollerR, 48, baseY - (rollerY + rollerR));
+
+            // Cylindrical Rollers
+            [cx - halfSpan, cx + halfSpan].forEach(rx => {
+                ctx.beginPath();
+                ctx.arc(rx, rollerY, rollerR, 0, Math.PI * 2);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(rx, rollerY, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#0f172a';
+                ctx.fill();
+            });
+
+            // Bend Geometry
+            const rad = (simState.angle * Math.PI) / 180;
+            const halfRad = rad / 2;
+            const maxTravel = 115;
+            const progress = simState.angle / specs.targetAngle;
+            const travel = progress * (specs.targetAngle === 180 ? maxTravel : maxTravel * 0.6);
+
+            const barStartY = rollerY - rollerR - barThick / 2;
+            const mandrelCenterY = barStartY - barThick / 2 - mandrelR + travel;
+
+            // Draw Steel Bar
+            ctx.save();
+            const bendR = mandrelR + barThick / 2;
+            const armLen = Math.min(130, w * 0.28);
+
+            // Bar path: Left Arm -> Bottom Arc -> Right Arm
+            ctx.beginPath();
+            const leftArcAngle = Math.PI / 2 + halfRad;
+            const rightArcAngle = Math.PI / 2 - halfRad;
+
+            const lx = cx + bendR * Math.cos(leftArcAngle);
+            const ly = mandrelCenterY + bendR * Math.sin(leftArcAngle);
+            const rx = cx + bendR * Math.cos(rightArcAngle);
+            const ry = mandrelCenterY + bendR * Math.sin(rightArcAngle);
+
+            // Tangents going outward
+            const ltx = -Math.sin(leftArcAngle);
+            const lty = Math.cos(leftArcAngle);
+            const rtx = Math.sin(rightArcAngle);
+            const rty = -Math.cos(rightArcAngle);
+
+            ctx.moveTo(lx + ltx * armLen, ly + lty * armLen);
+            ctx.lineTo(lx, ly);
+            ctx.arc(cx, mandrelCenterY, bendR, leftArcAngle, rightArcAngle, true);
+            ctx.lineTo(rx + rtx * armLen, ry + rty * armLen);
+
+            ctx.lineWidth = barThick;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = simState.grade === 'SR24' ? '#94a3b8' : '#64748b';
+            ctx.stroke();
+
+            // Ribbed Texture for Deformed Bars (SD30, SD40, SD50)
+            if (simState.grade !== 'SR24') {
+                ctx.lineWidth = barThick * 0.88;
+                ctx.setLineDash([3, 5]);
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Cracks on Outer Surface if condition === 'fail' and progress > 0.72
+            if (simState.condition === 'fail' && progress > 0.72) {
+                const crackY = mandrelCenterY + bendR + barThick / 2;
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2.5;
+                [-8, 0, 9].forEach(dx => {
+                    ctx.beginPath();
+                    ctx.moveTo(cx + dx, crackY);
+                    ctx.lineTo(cx + dx - 2, crackY - 7);
+                    ctx.lineTo(cx + dx + 2, crackY - 12);
+                    ctx.stroke();
+                });
+            }
+            ctx.restore();
+
+            // Hydraulic Piston & Mandrel
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(cx - mandrelR * 0.75, 0, mandrelR * 1.5, Math.max(0, mandrelCenterY - mandrelR));
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.arc(cx, mandrelCenterY, mandrelR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+
+            // Mandrel Label
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 11px Prompt, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`D=${specs.D}`, cx, mandrelCenterY + 4);
+
+            // Span Dimension Line
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 1.5;
+            const dimY = baseY + 14;
+            ctx.beginPath();
+            ctx.moveTo(cx - halfSpan + rollerR, dimY);
+            ctx.lineTo(cx + halfSpan - rollerR, dimY);
+            ctx.stroke();
+            ctx.fillStyle = '#34d399';
+            ctx.font = 'bold 11px Prompt, sans-serif';
+            ctx.fillText(`L = ${specs.L} mm`, cx, dimY - 4);
+        }
+
+        function saveSimToReport() {
+            const specs = getTisSpecs(simState.grade, simState.d);
+            const isRound = simState.grade === 'SR24';
+            const colPrefix = isRound ? 'r' : 'd';
+            // Find first empty slot (1..3) or default to slot 1
+            let slot = 1;
+            for (let i = 1; i <= 3; i++) {
+                const el = document.getElementById(`cell-grade-${colPrefix}${i}`);
+                if (el && !el.value.trim()) { slot = i; break; }
+            }
+            document.getElementById(`cell-d-${colPrefix}${slot}`).value = specs.d;
+            document.getElementById(`cell-grade-${colPrefix}${slot}`).value = specs.grade;
+            document.getElementById(`cell-angle-${colPrefix}${slot}`).value = specs.targetAngle;
+            document.getElementById(`cell-inner-${colPrefix}${slot}`).value = specs.D;
+            document.getElementById(`cell-res-${colPrefix}${slot}`).value = simState.condition === 'pass' ? 'ผ่าน' : 'ไม่ผ่าน';
+
+            showToast(`บันทึกผล ${specs.grade} (${specs.d} mm) ลงในใบงานช่องที่ ${slot} แล้ว!`);
+        }
+
+        /* =========================================================
+           5. TAB 3: QUICK CALCULATOR & INTERACTIVE VERNIER CALIPER
+           ========================================================= */
+        function updateQuickCalc() {
+            const grade = document.getElementById('calc-grade').value;
+            const d = parseInt(document.getElementById('calc-d').value, 10);
+            const specs = getTisSpecs(grade, d);
+
+            document.getElementById('qc-D').textContent = specs.D + ' mm';
+            document.getElementById('qc-angle').textContent = specs.targetAngle + '°';
+            document.getElementById('qc-L').textContent = specs.L + ' mm';
+
+            // Draw scaled SVG comparison
+            const svg = document.getElementById('calc-svg');
+            const scale = Math.min(2.2, 220 / specs.L);
+            const rMandrel = (specs.D / 2) * scale;
+            const rBar = (specs.d / 2) * scale;
+            const spanPx = specs.L * scale;
+            const cx = 250;
+
+            svg.innerHTML = `
+                <!-- Bar cross section -->
+                <circle cx="70" cy="75" r="${Math.max(6, rBar)}" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>
+                <text x="70" y="132" text-anchor="middle" font-family="Prompt" font-size="11" font-weight="700" fill="#334155">เหล็กเส้น d=${specs.d}mm</text>
+
+                <!-- Mandrel cross section -->
+                <circle cx="${cx}" cy="68" r="${Math.max(12, Math.min(48, rMandrel))}" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+                <text x="${cx}" y="72" text-anchor="middle" font-family="Prompt" font-size="11" font-weight="700" fill="#0369a1">D=${specs.D}</text>
+                <text x="${cx}" y="132" text-anchor="middle" font-family="Prompt" font-size="11" font-weight="700" fill="#0284c7">หัวกด (${specs.mult}d)</text>
+
+                <!-- Span L bar -->
+                <line x1="${cx + 100}" y1="75" x2="${cx + 100 + Math.min(130, spanPx * 0.6)}" y2="75" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+                <text x="${cx + 100 + Math.min(130, spanPx * 0.6)/2}" y="62" text-anchor="middle" font-family="Prompt" font-size="11" font-weight="700" fill="#047857">L = ${specs.L} mm</text>
+                <text x="${cx + 100 + Math.min(130, spanPx * 0.6)/2}" y="132" text-anchor="middle" font-family="Sarabun" font-size="10.5" fill="#475569">ระยะฐานรอง (2r+3t)</text>
+            `;
+        }
+
+        function updateVernier(val) {
+            const num = parseFloat(val);
+            document.getElementById('vernier-readout').textContent = num.toFixed(1) + ' mm';
+            // 1 mm = 8px
+            const tx = num * 8;
+            document.getElementById('vernier-jaw').setAttribute('transform', `translate(${tx}, 0)`);
+        }
+
+        /* =========================================================
+           6. TAB 4: LAB 5 REPORT TABLE & CRACK SKETCHPAD
+           ========================================================= */
+        function buildReportTable() {
+            const rows = [
+                { no: 1, key: 'd', label: 'ขนาดระบุ (Diameter) (mm)' },
+                { no: 2, key: 'grade', label: 'ชั้นคุณภาพ (Grade)' },
+                { no: 3, key: 'angle', label: 'มุมดัดโค้งเย็น (องศา)' },
+                { no: 4, key: 'inner', label: 'เส้นผ่านศูนย์กลางภายในของส่วนโค้ง (mm)' },
+                { no: 5, key: 'res', label: 'ผลของการดัดโค้งเย็น (ผ่าน/ไม่ผ่าน)' }
+            ];
+            const tbody = document.getElementById('report-tbody');
+            tbody.innerHTML = rows.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="border border-slate-300 p-2 text-center font-bold">${r.no}</td>
+                    <td class="border border-slate-300 p-2 font-medium text-slate-700">${r.label}</td>
+                    ${['r1','r2','r3','d1','d2','d3'].map(c => `
+                        <td class="border border-slate-300 p-1">
+                            <input type="text" id="cell-${r.key}-${c}" class="w-full text-center bg-transparent focus:bg-sky-50 rounded py-1 text-xs sm:text-sm outline-none">
+                        </td>
+                    `).join('')}
+                </tr>
+            `).join('');
+        }
+
+        function updateStepCount() {
+            const total = document.querySelectorAll('.step-chk').length;
+            const checked = document.querySelectorAll('.step-chk:checked').length;
+            document.getElementById('step-progress').textContent = `เช็กลิสต์: ${checked} / ${total} ขั้นตอน`;
+        }
+
+        function fillSampleReport() {
+            document.getElementById('rep-name').value = 'นายวิศวะ โยธา (กลุ่มที่ 1)';
+            document.getElementById('rep-date').valueAsDate = new Date();
+            ['r1','r2','r3'].forEach(c => {
+                document.getElementById(`cell-d-${c}`).value = '12';
+                document.getElementById(`cell-grade-${c}`).value = 'SR 24';
+                document.getElementById(`cell-angle-${c}`).value = '180';
+                document.getElementById(`cell-inner-${c}`).value = '36';
+                document.getElementById(`cell-res-${c}`).value = 'ผ่าน';
+            });
+            ['d1','d2','d3'].forEach(c => {
+                document.getElementById(`cell-d-${c}`).value = '12';
+                document.getElementById(`cell-grade-${c}`).value = 'SD 30';
+                document.getElementById(`cell-angle-${c}`).value = '180';
+                document.getElementById(`cell-inner-${c}`).value = '36';
+                document.getElementById(`cell-res-${c}`).value = 'ผ่าน';
+            });
+            document.getElementById('rep-conclusion').value =
+                'จากการทดสอบการดัดโค้งเย็นเหล็กเส้นกลม SR 24 ขนาด 12 mm และเหล็กเส้นข้ออ้อย SD 30 ขนาด 12 mm อย่างละ 3 ตัวอย่าง ด้วยหัวกดขนาด 36 mm (3 เท่าของขนาดระบุ) ทำมุมดัดโค้ง 180 องศา พบว่าผิวด้านนอกของส่วนโค้งทุกตัวอย่างไม่มีรอยแตกหรือรอยปริ จึงผ่านเกณฑ์มาตรฐาน มอก. 20-2543 และ มอก. 24-2536';
+            showToast('เติมข้อมูลตัวอย่างลงในใบงานเรียบร้อยแล้ว');
+        }
+
+        // Crack Sketchpad Canvas
+        const sketchCanvas = document.getElementById('sketch-canvas');
+        const sketchCtx = sketchCanvas.getContext('2d');
+        let sketchInit = false;
+        let isDrawing = false;
+        let sketchTool = 'pen';
+
+        function initSketchCanvas() {
+            const parent = sketchCanvas.parentElement;
+            if (!parent || parent.clientWidth === 0 || sketchInit) return;
+            sketchCanvas.width = parent.clientWidth;
+            sketchCanvas.height = 176;
+            sketchInit = true;
+            drawSketchGuide();
+        }
+
+        function drawSketchGuide() {
+            const w = sketchCanvas.width, h = sketchCanvas.height;
+            sketchCtx.clearRect(0, 0, w, h);
+            // Subtle U-bend outline guide
+            sketchCtx.save();
+            sketchCtx.strokeStyle = '#cbd5e1';
+            sketchCtx.lineWidth = 22;
+            sketchCtx.lineCap = 'round';
+            sketchCtx.beginPath();
+            sketchCtx.moveTo(w * 0.25, h * 0.85);
+            sketchCtx.lineTo(w * 0.25, h * 0.45);
+            sketchCtx.arc(w * 0.5, h * 0.45, w * 0.25, Math.PI, 0, false);
+            sketchCtx.lineTo(w * 0.75, h * 0.85);
+            sketchCtx.stroke();
+            sketchCtx.restore();
+        }
+
+        function setSketchTool(tool) {
+            sketchTool = tool;
+            document.getElementById('tool-pen').className = tool === 'pen'
+                ? 'px-2.5 py-1 rounded-lg bg-fail text-white text-xs font-semibold'
+                : 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold';
+            document.getElementById('tool-eraser').className = tool === 'eraser'
+                ? 'px-2.5 py-1 rounded-lg bg-navy text-white text-xs font-semibold'
+                : 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold';
+        }
+
+        function clearSketch() {
+            drawSketchGuide();
+        }
+
+        function getSketchPos(e) {
+            const rect = sketchCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function startDraw(e) {
+            isDrawing = true;
+            const pos = getSketchPos(e);
+            sketchCtx.beginPath();
+            sketchCtx.moveTo(pos.x, pos.y);
+        }
+        function moveDraw(e) {
+            if (!isDrawing) return;
+            if (e.touches) e.preventDefault();
+            const pos = getSketchPos(e);
+            sketchCtx.lineTo(pos.x, pos.y);
+            sketchCtx.strokeStyle = sketchTool === 'pen' ? '#ef4444' : '#f8fafc';
+            sketchCtx.lineWidth = sketchTool === 'pen' ? 2.5 : 14;
+            sketchCtx.lineCap = 'round';
+            sketchCtx.stroke();
+        }
+        function endDraw() { isDrawing = false; }
+
+        sketchCanvas.addEventListener('mousedown', startDraw);
+        sketchCanvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        sketchCanvas.addEventListener('touchstart', startDraw, { passive: false });
+        sketchCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+        window.addEventListener('touchend', endDraw);
+
+        /* =========================================================
+           7. TAB 5: INTERACTIVE GAMIFIED QUIZ (8 QUESTIONS)
+           ========================================================= */
+        const quizData = [
+            {
+                q: '1. ผลลัพธ์ที่ได้จากการทดสอบการดัดโค้งเย็น (Cold Bend Test) จัดเป็นผลการทดสอบประเภทใด?',
+                options: ['เชิงปริมาณ (ได้ค่าเป็นตัวเลข MPa)', 'เชิงคุณภาพ (พิจารณาว่าผ่านหรือไม่ผ่านเกณฑ์)', 'เชิงเคมี (หาส่วนผสมของคาร์บอน)', 'เชิงความร้อน (หาจุดหลอมเหลว)'],
+                ans: 1,
+                exp: 'การทดสอบการดัดโค้งเย็นให้ผลลัพธ์เชิงคุณภาพ คือพิจารณาเพียงว่าชิ้นทดสอบผ่านเกณฑ์โดยไม่เกิดรอยแตกที่ผิวด้านนอกหรือไม่'
+            },
+            {
+                q: '2. บริเวณใดของชิ้นทดสอบที่ต้องตรวจสอบหารอยแตกหลังการดัดโค้งเย็น?',
+                options: ['ผิวด้านในซึ่งรับหน่วยแรงอัด', 'ผิวด้านนอกซึ่งรับหน่วยแรงดึง', 'ปลายทั้งสองข้างของเหล็กเส้น', 'บริเวณแกนสะเทินตรงกลางหน้าตัด'],
+                ans: 1,
+                exp: 'ผิวด้านนอกของส่วนโค้งเป็นบริเวณที่รับหน่วยแรงดึง (Tensile Stress) ในระหว่างการดัดโค้ง จึงเป็นจุดที่เกิดรอยแตกได้ง่ายที่สุด'
+            },
+            {
+                q: '3. หากใช้กล้องช่วยตรวจสอบรอยแตกที่ผิวด้านนอกของชิ้นทดสอบ กำลังขยายต้องไม่เกินกี่เท่า?',
+                options: ['ไม่เกิน 5 เท่า', 'ไม่เกิน 10 เท่า', 'ไม่เกิน 20 เท่า', 'ไม่เกิน 50 เท่า'],
+                ans: 2,
+                exp: 'โดยปกติกำหนดให้ตรวจสอบด้วยตาเปล่า หรือหากใช้กล้องช่วยตรวจต้องมีกำลังขยายไม่เกิน 20 เท่า'
+            },
+            {
+                q: '4. ในวิธี Pressing Bend ระยะห่างระหว่างฐานรองรับ (L) คำนวณจากสูตรใด? (r = รัศมีดัดโค้ง, t = ความหนา/เส้นผ่านศูนย์กลาง)',
+                options: ['L = r + 2t', 'L = 2r + 3t', 'L = 3r + 2t', 'L = 4r + t'],
+                ans: 1,
+                exp: 'มาตรฐานกำหนดระยะห่างระหว่างฐานรองรับทรงกระบอกในวิธี Pressing Bend เท่ากับ L = 2r + 3t'
+            },
+            {
+                q: '5. ในวิธี Winding Bend ระยะจุดออกแรงดัดโค้งควรห่างจากจุดดัดสูงสุดไม่เกินเท่าใด?',
+                options: ['สูงสุด 2t', 'สูงสุด 3t', 'สูงสุด 4t', 'สูงสุด 6t'],
+                ans: 2,
+                exp: 'จากรูปที่ 2.22 วิธี Winding Bending กำหนดระยะแรงการทดสอบห่างสูงสุดไม่เกิน 4t'
+            },
+            {
+                q: '6. ตามมาตรฐาน มอก. 20-2543 เหล็กเส้นข้ออ้อย SD 50 ต้องทำการทดสอบดัดโค้งเย็นที่มุมกี่องศา?',
+                options: ['45 องศา', '90 องศา', '135 องศา', '180 องศา'],
+                ans: 1,
+                exp: 'เหล็กข้ออ้อยชั้นคุณภาพ SD 50 ทุกขนาดกำหนดมุมดัดโค้งเย็นไว้ที่ 90 องศา (ต่างจาก SR 24, SD 30, SD 40 ที่ดัด 180 องศา)'
+            },
+            {
+                q: '7. เหล็กเส้นกลม SR 24 ขนาด 12 mm ต้องใช้หัวกดที่มีเส้นผ่านศูนย์กลางเท่าใด?',
+                options: ['24 mm (2 เท่า)', '36 mm (3 เท่า)', '48 mm (4 เท่า)', '60 mm (5 เท่า)'],
+                ans: 1,
+                exp: 'SR 24 ทุกขนาดใช้หัวกดขนาด 3 เท่าของเส้นผ่านศูนย์กลางระบุ ดังนั้น 3 × 12 = 36 mm'
+            },
+            {
+                q: '8. ข้อใดกล่าวถูกต้องเกี่ยวกับการเตรียมชิ้นทดสอบเหล็กเส้นในการทดสอบครั้งที่ 5?',
+                options: ['ต้องเผาไฟให้อ่อนตัวก่อนดัด', 'ต้องชุบแข็งด้วยน้ำเย็นก่อนทดสอบ', 'ต้องเป็นไปตามสภาพเดิม ไม่ผ่านกรรมวิธีทางความร้อน', 'ใช้ชิ้นทดสอบเพียง 1 ชิ้นต่อชุด'],
+                ans: 2,
+                exp: 'ชิ้นทดสอบต้องใช้ชุดละ 3 ชิ้นจากต่างชิ้นตัวอย่าง และต้องอยู่ในสภาพเดิมโดยไม่ผ่านกรรมวิธีทางความร้อนแต่อย่างใด'
+            }
+        ];
+
+        let qIdx = 0;
+        let qScore = 0;
+        let qAnswered = false;
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            document.getElementById('quiz-score-badge').textContent = `คะแนน: ${qScore} / ${quizData.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((qIdx) / quizData.length) * 100}%`;
+
+            if (qIdx >= quizData.length) {
+                document.getElementById('quiz-progress-bar').style.width = '100%';
+                const pct = Math.round((qScore / quizData.length) * 100);
+                container.innerHTML = `
+                    <div class="text-center py-6 space-y-4">
+                        <div class="w-20 h-20 mx-auto rounded-full ${pct >= 70 ? 'bg-emerald-100 text-pass' : 'bg-amber-100 text-amber-700'} flex items-center justify-center text-3xl font-heading font-bold">
+                            ${pct}%
+                        </div>
+                        <h3 class="text-2xl font-bold text-navy">ทำแบบทดสอบครบแล้ว!</h3>
+                        <p class="text-slate-600">คุณได้คะแนน <strong>${qScore} เต็ม ${quizData.length} ข้อ</strong> (${pct >= 70 ? 'ยอดเยี่ยม! เข้าใจมาตรฐานการดัดโค้งเย็นเป็นอย่างดี' : 'ลองทบทวนเนื้อหาแล้วทำใหม่อีกครั้งนะครับ'})</p>
+                        <button onclick="restartQuiz()" class="px-6 py-2.5 rounded-xl bg-steel hover:bg-sky-700 text-white font-heading font-semibold shadow transition">
+                            ทำแบบทดสอบอีกครั้ง
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const item = quizData[qIdx];
+            qAnswered = false;
+            container.innerHTML = `
+                <div class="text-base sm:text-lg font-bold text-navy leading-relaxed">${item.q}</div>
+                <div class="space-y-2.5 mt-4">
+                    ${item.options.map((opt, idx) => `
+                        <button onclick="selectAnswer(${idx})" id="q-opt-${idx}" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-steel hover:bg-sky-50/50 text-sm sm:text-base transition flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-heading font-bold text-xs flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="q-feedback" class="hidden rounded-xl p-4 text-sm mt-4"></div>
+                <div class="flex justify-end pt-2">
+                    <button id="q-next-btn" onclick="nextQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-navy hover:bg-slate-800 text-white font-heading font-semibold text-sm transition">
+                        ${qIdx === quizData.length - 1 ? 'ดูผลคะแนน' : 'ข้อถัดไป →'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function selectAnswer(idx) {
+            if (qAnswered) return;
+            qAnswered = true;
+            const item = quizData[qIdx];
+            const isCorrect = idx === item.ans;
+            if (isCorrect) qScore++;
+
+            document.getElementById('quiz-score-badge').textContent = `คะแนน: ${qScore} / ${quizData.length}`;
+
+            item.options.forEach((_, i) => {
+                const btn = document.getElementById(`q-opt-${i}`);
+                btn.disabled = true;
+                if (i === item.ans) {
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-pass bg-emerald-50 text-emerald-900 text-sm sm:text-base flex items-center gap-3 font-semibold';
+                } else if (i === idx && !isCorrect) {
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-fail bg-red-50 text-red-900 text-sm sm:text-base flex items-center gap-3';
+                }
+            });
+
+            const fb = document.getElementById('q-feedback');
+            fb.classList.remove('hidden');
+            fb.className = isCorrect
+                ? 'rounded-xl p-4 text-sm mt-4 bg-emerald-50 border border-emerald-200 text-emerald-900'
+                : 'rounded-xl p-4 text-sm mt-4 bg-red-50 border border-red-200 text-red-900';
+            fb.innerHTML = `<strong>${isCorrect ? '✓ ถูกต้อง!' : '✗ ยังไม่ถูกต้อง'}</strong> ${item.exp}`;
+            document.getElementById('q-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            qIdx++;
+            renderQuiz();
+        }
+
+        function restartQuiz() {
+            qIdx = 0;
+            qScore = 0;
+            renderQuiz();
+        }
+
+        /* =========================================================
+           8. INITIALIZATION
+           ========================================================= */
+        window.addEventListener('resize', () => {
+            resizeUtmCanvas();
+            drawUtm();
+        });
+
+        window.onload = function() {
+            updateSimSpecs();
+            updateQuickCalc();
+            buildReportTable();
+            renderQuiz();
+            resizeUtmCanvas();
+            drawUtm();
+        };
+    </script>
+</body>
+</html>
